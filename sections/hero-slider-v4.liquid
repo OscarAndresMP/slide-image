@@ -1,0 +1,2111 @@
+{% comment %}
+  Sección: Hero Slider v4.1 - Enhanced
+  Compatible con: Shopify Theme Trade
+  Mejoras: Tamaños ilimitados, alineación de botón, posición de imagen, imagen móvil separada
+{% endcomment %}
+
+<style>
+  /* CRITICAL: Forzar full-width sin excepciones */
+  #hero-slider-{{ section.id }} {
+    position: relative;
+    width: 99.5vw;
+    max-width: 100vw;
+    left: 50%;
+    right: 50%;
+    margin-left: -50vw;
+    margin-right: -50vw;
+    overflow: hidden;
+    height: {{ section.settings.slider_height_desktop }}px;
+  }
+
+  @media screen and (max-width: 1024px) {
+    #hero-slider-{{ section.id }} {
+      height: {{ section.settings.slider_height_tablet }}px;
+      width: 99.99vw;
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    #hero-slider-{{ section.id }} {
+      height: {{ section.settings.slider_height_mobile }}px;
+      min-height: 350px;
+    }
+  }
+
+
+  #hero-slider-{{ section.id }} .hero-slider-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  #hero-slider-{{ section.id }} .hero-slide {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity {{ section.settings.transition_speed }}ms ease-in-out;
+  }
+
+  #hero-slider-{{ section.id }} .hero-slide.active {
+    opacity: 1;
+    visibility: visible;
+    z-index: 1;
+  }
+
+  #hero-slider-{{ section.id }} .hero-slide-bg {
+    position: absolute !important;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    display: block;
+    overflow: hidden;
+  }
+
+  #hero-slider-{{ section.id }} .hero-slide-bg img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* Imagen desktop/tablet - ocultar en mobile si hay imagen mobile */
+  #hero-slider-{{ section.id }} .hero-slide-bg img.desktop-image {
+    display: block;
+  }
+
+  /* Imagen mobile - solo visible en mobile */
+  #hero-slider-{{ section.id }} .hero-slide-bg img.mobile-image {
+    display: none;
+  }
+
+  @media screen and (max-width: 768px) {
+    #hero-slider-{{ section.id }} .hero-slide-bg img.desktop-image.has-mobile {
+      display: none;
+    }
+
+    #hero-slider-{{ section.id }} .hero-slide-bg img.mobile-image {
+      display: block;
+    }
+  }
+
+  #hero-slider-{{ section.id }} .hero-slide-content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 0 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  @media screen and (max-width: 768px) {
+    #hero-slider-{{ section.id }} .hero-slide-content {
+      padding: 0 20px;
+    }
+  }
+
+  /* Controles de navegación */
+  #hero-slider-{{ section.id }} .hero-nav {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    display: flex;
+    gap: 12px;
+  }
+
+  #hero-slider-{{ section.id }} .hero-nav-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid {{ section.settings.nav_color }};
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    padding: 0;
+  }
+
+  #hero-slider-{{ section.id }} .hero-nav-dot.active {
+    background: {{ section.settings.nav_color }};
+    width: 40px;
+    border-radius: 6px;
+  }
+
+  #hero-slider-{{ section.id }} .hero-nav-dot:hover {
+    background: {{ section.settings.nav_color }};
+  }
+
+  /* Flechas */
+  #hero-slider-{{ section.id }} .hero-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+    background: {{ section.settings.arrow_background }};
+    color: {{ section.settings.arrow_color }};
+    border: none;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    transition: all 0.3s ease;
+    opacity: {{ section.settings.arrow_opacity | divided_by: 100.0 }};
+  }
+
+  #hero-slider-{{ section.id }} .hero-arrow:hover {
+    opacity: 1;
+    transform: translateY(-50%) scale(1.1);
+  }
+
+  #hero-slider-{{ section.id }} .hero-arrow.prev {
+    left: 20px;
+  }
+
+  #hero-slider-{{ section.id }} .hero-arrow.next {
+    right: 20px;
+  }
+
+  @media screen and (max-width: 768px) {
+    #hero-slider-{{ section.id }} .hero-arrow {
+      width: 40px;
+      height: 40px;
+      font-size: 20px;
+    }
+
+    #hero-slider-{{ section.id }} .hero-arrow.prev {
+      left: 10px;
+    }
+
+    #hero-slider-{{ section.id }} .hero-arrow.next {
+      right: 10px;
+    }
+  }
+
+  {% if section.settings.show_arrows == false %}
+  #hero-slider-{{ section.id }} .hero-arrow {
+    display: none;
+  }
+  {% endif %}
+
+  {% if section.settings.show_dots == false %}
+  #hero-slider-{{ section.id }} .hero-nav {
+    display: none;
+  }
+  {% endif %}
+</style>
+
+<div id="hero-slider-{{ section.id }}"
+     class="hero-slider-wrapper"
+     data-autoplay="{{ section.settings.autoplay }}"
+     data-interval="{{ section.settings.autoplay_interval }}">
+
+  <div class="hero-slider-inner">
+    {% for block in section.blocks %}
+      {% if forloop.index <= 5 %}
+        <div class="hero-slide {% if forloop.first %}active{% endif %}"
+             data-slide-index="{{ forloop.index0 }}"
+             {{ block.shopify_attributes }}>
+
+          {% if block.settings.image != blank %}
+            <div class="hero-slide-bg">
+              {%- assign has_mobile_image = false -%}
+              {%- if block.settings.image_mobile != blank -%}
+                {%- assign has_mobile_image = true -%}
+              {%- endif -%}
+
+              <img src="https:{{ block.settings.image | image_url: width: 2400 }}"
+                   srcset="https:{{ block.settings.image | image_url: width: 600 }} 600w,
+                           https:{{ block.settings.image | image_url: width: 1200 }} 1200w,
+                           https:{{ block.settings.image | image_url: width: 1800 }} 1800w,
+                           https:{{ block.settings.image | image_url: width: 2400 }} 2400w"
+                   sizes="100vw"
+                   alt="{{ block.settings.title | escape }}"
+                   loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+                   class="desktop-image {% if has_mobile_image %}has-mobile{% endif %}"
+                   style="width: 100%; height: 100%; object-fit: cover; object-position: {{ block.settings.image_position_x_desktop }} {{ block.settings.image_position_y_desktop }}; display: block;">
+
+              {% if has_mobile_image %}
+                <img src="https:{{ block.settings.image_mobile | image_url: width: 1200 }}"
+                     srcset="https:{{ block.settings.image_mobile | image_url: width: 400 }} 400w,
+                             https:{{ block.settings.image_mobile | image_url: width: 800 }} 800w,
+                             https:{{ block.settings.image_mobile | image_url: width: 1200 }} 1200w"
+                     sizes="100vw"
+                     alt="{{ block.settings.title | escape }}"
+                     loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+                     class="mobile-image"
+                     style="width: 100%; height: 100%; object-fit: cover; object-position: {{ block.settings.image_position_x_mobile }} {{ block.settings.image_position_y_mobile }}; display: block;">
+              {% endif %}
+            </div>
+          {% else %}
+            <div class="hero-slide-bg"
+                 style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); width: 100%; height: 100%;"></div>
+          {% endif %}
+
+          <div class="hero-slide-content"
+               style="align-items: {{ block.settings.content_horizontal_desktop }};
+                      justify-content: {{ block.settings.content_vertical_desktop }};">
+
+            <div class="hero-content-box"
+                 style="max-width: {{ block.settings.content_max_width }}px;
+                        text-align: {{ block.settings.text_align_desktop }};
+                        display: flex;
+                        flex-direction: column;">
+
+              <style>
+                @media screen and (max-width: 1024px) {
+                  #hero-slider-{{ section.id }} .hero-slide[data-slide-index="{{ forloop.index0 }}"] .hero-slide-bg img.desktop-image {
+                    object-position: {{ block.settings.image_position_x_tablet }} {{ block.settings.image_position_y_tablet }} !important;
+                  }
+                }
+
+                @media screen and (max-width: 768px) {
+                  #hero-slider-{{ section.id }} .hero-slide[data-slide-index="{{ forloop.index0 }}"] .hero-slide-content {
+                    align-items: {{ block.settings.content_horizontal_mobile }} !important;
+                    justify-content: {{ block.settings.content_vertical_mobile }} !important;
+                  }
+
+                  #hero-slider-{{ section.id }} .hero-slide[data-slide-index="{{ forloop.index0 }}"] .hero-content-box {
+                    text-align: {{ block.settings.text_align_mobile }} !important;
+                  }
+                }
+
+                /* Título */
+                #hero-slider-{{ section.id }} .hero-slide[data-slide-index="{{ forloop.index0 }}"] .hero-title {
+                  font-size: {{ block.settings.title_size_desktop }}px !important;
+                  font-weight: {{ block.settings.title_weight }} !important;
+                  color: {{ block.settings.title_color }};
+                  margin: {{ block.settings.title_margin_top }}px {{ block.settings.title_margin_right }}px {{ block.settings.title_margin_bottom }}px {{ block.settings.title_margin_left }}px;
+                  padding: {{ block.settings.title_padding_top }}px {{ block.settings.title_padding_right }}px {{ block.settings.title_padding_bottom }}px {{ block.settings.title_padding_left }}px;
+                  line-height: {{ block.settings.title_line_height }};
+                  order: {{ block.settings.title_order }};
+                  {% if block.settings.title_shadow %}
+                    text-shadow: {{ block.settings.title_shadow_x }}px {{ block.settings.title_shadow_y }}px {{ block.settings.title_shadow_blur }}px {{ block.settings.title_shadow_color }};
+                  {% endif %}
+                }
+
+                @media screen and (max-width: 1024px) {
+                  #hero-slider-{{ section.id }} .hero-slide[data-slide-index="{{ forloop.index0 }}"] .hero-title {
+                    font-size: {{ block.settings.title_size_tablet }}px !important;
+                    margin: {{ block.settings.title_margin_top_tablet }}px {{ block.settings.title_margin_right_tablet }}px {{ block.settings.title_margin_bottom_tablet }}px {{ block.settings.title_margin_left_tablet }}px;
+                    padding: {{ block.settings.title_padding_top_tablet }}px {{ block.settings.title_padding_right_tablet }}px {{ block.settings.title_padding_bottom_tablet }}px {{ block.settings.title_padding_left_tablet }}px;
+                  }
+                }
+
+                @media screen and (max-width: 768px) {
+                  #hero-slider-{{ section.id }} .hero-slide[data-slide-index="{{ forloop.index0 }}"] .hero-title {
+                    font-size: {{ block.settings.title_size_mobile }}px !important;
+                    margin: {{ block.settings.title_margin_top_mobile }}px {{ block.settings.title_margin_right_mobile }}px {{ block.settings.title_margin_bottom_mobile }}px {{ block.settings.title_margin_left_mobile }}px;
+                    padding: {{ block.settings.title_padding_top_mobile }}px {{ block.settings.title_padding_right_mobile }}px {{ block.settings.title_padding_bottom_mobile }}px {{ block.settings.title_padding_left_mobile }}px;
+                  }
+                }
+
+                /* Descripción */
+                #hero-slider-{{ section.id }} .hero-slide[data-slide-index="{{ forloop.index0 }}"] .hero-desc {
+                  font-size: {{ block.settings.description_size_desktop }}px !important;
+                  font-weight: {{ block.settings.description_weight }} !important;
+                  color: {{ block.settings.description_color }};
+                  margin: {{ block.settings.description_margin_top }}px {{ block.settings.description_margin_right }}px {{ block.settings.description_margin_bottom }}px {{ block.settings.description_margin_left }}px;
+                  padding: {{ block.settings.description_padding_top }}px {{ block.settings.description_padding_right }}px {{ block.settings.description_padding_bottom }}px {{ block.settings.description_padding_left }}px;
+                  line-height: {{ block.settings.description_line_height }};
+                  order: {{ block.settings.description_order }};
+                  {% if block.settings.description_shadow %}
+                    text-shadow: {{ block.settings.description_shadow_x }}px {{ block.settings.description_shadow_y }}px {{ block.settings.description_shadow_blur }}px {{ block.settings.description_shadow_color }};
+                  {% endif %}
+                }
+
+                @media screen and (max-width: 1024px) {
+                  #hero-slider-{{ section.id }} .hero-slide[data-slide-index="{{ forloop.index0 }}"] .hero-desc {
+                    font-size: {{ block.settings.description_size_tablet }}px !important;
+                    margin: {{ block.settings.description_margin_top_tablet }}px {{ block.settings.description_margin_right_tablet }}px {{ block.settings.description_margin_bottom_tablet }}px {{ block.settings.description_margin_left_tablet }}px;
+                    padding: {{ block.settings.description_padding_top_tablet }}px {{ block.settings.description_padding_right_tablet }}px {{ block.settings.description_padding_bottom_tablet }}px {{ block.settings.description_padding_left_tablet }}px;
+                  }
+                }
+
+                @media screen and (max-width: 768px) {
+                  #hero-slider-{{ section.id }} .hero-slide[data-slide-index="{{ forloop.index0 }}"] .hero-desc {
+                    font-size: {{ block.settings.description_size_mobile }}px !important;
+                    margin: {{ block.settings.description_margin_top_mobile }}px {{ block.settings.description_margin_right_mobile }}px {{ block.settings.description_margin_bottom_mobile }}px {{ block.settings.description_margin_left_mobile }}px;
+                    padding: {{ block.settings.description_padding_top_mobile }}px {{ block.settings.description_padding_right_mobile }}px {{ block.settings.description_padding_bottom_mobile }}px {{ block.settings.description_padding_left_mobile }}px;
+                  }
+                }
+
+                /* Botón */
+                #hero-slider-{{ section.id }} .hero-slide[data-slide-index="{{ forloop.index0 }}"] .hero-btn {
+                  display: inline-block;
+                  width: fit-content;
+                  padding: {{ block.settings.button_padding_top }}px {{ block.settings.button_padding_right }}px {{ block.settings.button_padding_bottom }}px {{ block.settings.button_padding_left }}px;
+                  margin: {{ block.settings.button_margin_top }}px {{ block.settings.button_margin_right }}px {{ block.settings.button_margin_bottom }}px {{ block.settings.button_margin_left }}px;
+                  font-size: {{ block.settings.button_size_desktop }}px !important;
+                  font-weight: {{ block.settings.button_weight }} !important;
+                  color: {{ block.settings.button_text_color }};
+                  background: {{ block.settings.button_background }};
+                  border: {{ block.settings.button_border_width }}px solid {{ block.settings.button_border_color }};
+                  border-radius: {{ block.settings.button_border_radius }}px;
+                  text-decoration: none;
+                  transition: all 0.3s ease;
+                  cursor: pointer;
+                  order: {{ block.settings.button_order }};
+                  align-self: {{ block.settings.button_align_desktop }};
+                  {% if block.settings.button_shadow %}
+                    box-shadow: {{ block.settings.button_shadow_x }}px {{ block.settings.button_shadow_y }}px {{ block.settings.button_shadow_blur }}px {{ block.settings.button_shadow_color }};
+                  {% endif %}
+                }
+
+                #hero-slider-{{ section.id }} .hero-slide[data-slide-index="{{ forloop.index0 }}"] .hero-btn:hover {
+                  background: {{ block.settings.button_background_hover }};
+                  color: {{ block.settings.button_text_color_hover }};
+                  border-color: {{ block.settings.button_border_color_hover }};
+                  transform: translateY(-2px);
+                  {% if block.settings.button_shadow %}
+                    box-shadow: {{ block.settings.button_shadow_x }}px {{ block.settings.button_shadow_y | plus: 4 }}px {{ block.settings.button_shadow_blur | plus: 4 }}px {{ block.settings.button_shadow_color }};
+                  {% endif %}
+                }
+
+                @media screen and (max-width: 1024px) {
+                  #hero-slider-{{ section.id }} .hero-slide[data-slide-index="{{ forloop.index0 }}"] .hero-btn {
+                    font-size: {{ block.settings.button_size_tablet }}px !important;
+                    padding: {{ block.settings.button_padding_top_tablet }}px {{ block.settings.button_padding_right_tablet }}px {{ block.settings.button_padding_bottom_tablet }}px {{ block.settings.button_padding_left_tablet }}px;
+                    margin: {{ block.settings.button_margin_top_tablet }}px {{ block.settings.button_margin_right_tablet }}px {{ block.settings.button_margin_bottom_tablet }}px {{ block.settings.button_margin_left_tablet }}px;
+                  }
+                }
+
+                @media screen and (max-width: 768px) {
+                  #hero-slider-{{ section.id }} .hero-slide[data-slide-index="{{ forloop.index0 }}"] .hero-btn {
+                    font-size: {{ block.settings.button_size_mobile }}px !important;
+                    padding: {{ block.settings.button_padding_top_mobile }}px {{ block.settings.button_padding_right_mobile }}px {{ block.settings.button_padding_bottom_mobile }}px {{ block.settings.button_padding_left_mobile }}px;
+                    margin: {{ block.settings.button_margin_top_mobile }}px {{ block.settings.button_margin_right_mobile }}px {{ block.settings.button_margin_bottom_mobile }}px {{ block.settings.button_margin_left_mobile }}px;
+                    align-self: {{ block.settings.button_align_mobile }};
+                  }
+                }
+              </style>
+
+              {% if block.settings.title != blank %}
+                <h2 class="hero-title">{{ block.settings.title }}</h2>
+              {% endif %}
+
+              {% if block.settings.description != blank %}
+                <div class="hero-desc">{{ block.settings.description }}</div>
+              {% endif %}
+
+              {% if block.settings.button_text != blank and block.settings.button_link != blank %}
+                <a href="{{ block.settings.button_link }}" class="hero-btn">
+                  {{ block.settings.button_text }}
+                </a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  <!-- Flechas -->
+  <button class="hero-arrow prev" aria-label="Anterior">‹</button>
+  <button class="hero-arrow next" aria-label="Siguiente">›</button>
+
+  <!-- Puntos -->
+  <div class="hero-nav">
+    {% for block in section.blocks %}
+      {% if forloop.index <= 5 %}
+        <button class="hero-nav-dot {% if forloop.first %}active{% endif %}"
+                data-slide="{{ forloop.index0 }}"
+                aria-label="Ir al slide {{ forloop.index }}"></button>
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+(function() {
+  const slider = document.getElementById('hero-slider-{{ section.id }}');
+  if (!slider) return;
+
+  const slides = slider.querySelectorAll('.hero-slide');
+  const navDots = slider.querySelectorAll('.hero-nav-dot');
+  const prevBtn = slider.querySelector('.hero-arrow.prev');
+  const nextBtn = slider.querySelector('.hero-arrow.next');
+
+  let currentSlide = 0;
+  let autoplayInterval;
+  const autoplay = slider.dataset.autoplay === 'true';
+  const interval = parseInt(slider.dataset.interval) || 5000;
+
+  function goToSlide(index) {
+    slides[currentSlide].classList.remove('active');
+    navDots[currentSlide].classList.remove('active');
+
+    currentSlide = index;
+
+    slides[currentSlide].classList.add('active');
+    navDots[currentSlide].classList.add('active');
+  }
+
+  function nextSlide() {
+    const next = (currentSlide + 1) % slides.length;
+    goToSlide(next);
+  }
+
+  function prevSlide() {
+    const prev = (currentSlide - 1 + slides.length) % slides.length;
+    goToSlide(prev);
+  }
+
+  function startAutoplay() {
+    if (autoplay && slides.length > 1) {
+      autoplayInterval = setInterval(nextSlide, interval);
+    }
+  }
+
+  function stopAutoplay() {
+    if (autoplayInterval) {
+      clearInterval(autoplayInterval);
+    }
+  }
+
+  function resetAutoplay() {
+    stopAutoplay();
+    startAutoplay();
+  }
+
+  if (prevBtn) {
+    prevBtn.addEventListener('click', () => {
+      prevSlide();
+      resetAutoplay();
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener('click', () => {
+      nextSlide();
+      resetAutoplay();
+    });
+  }
+
+  navDots.forEach((dot, index) => {
+    dot.addEventListener('click', () => {
+      goToSlide(index);
+      resetAutoplay();
+    });
+  });
+
+  slider.addEventListener('mouseenter', stopAutoplay);
+  slider.addEventListener('mouseleave', startAutoplay);
+
+  // Touch
+  let touchStartX = 0;
+  let touchEndX = 0;
+
+  slider.addEventListener('touchstart', (e) => {
+    touchStartX = e.changedTouches[0].screenX;
+    stopAutoplay();
+  });
+
+  slider.addEventListener('touchend', (e) => {
+    touchEndX = e.changedTouches[0].screenX;
+    const diff = touchStartX - touchEndX;
+    if (Math.abs(diff) > 50) {
+      if (diff > 0) {
+        nextSlide();
+      } else {
+        prevSlide();
+      }
+    }
+    startAutoplay();
+  });
+
+  // Keyboard
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') {
+      prevSlide();
+      resetAutoplay();
+    } else if (e.key === 'ArrowRight') {
+      nextSlide();
+      resetAutoplay();
+    }
+  });
+
+  startAutoplay();
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      stopAutoplay();
+    } else {
+      startAutoplay();
+    }
+  });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Hero Slider v4.1",
+  "tag": "section",
+  "class": "hero-slider-section",
+  "max_blocks": 5,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Configuración del Slider"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Reproducción automática",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "autoplay_interval",
+      "min": 2000,
+      "max": 9500,
+      "step": 500,
+      "unit": "ms",
+      "label": "Intervalo entre slides",
+      "default": 5000
+    },
+    {
+      "type": "range",
+      "id": "transition_speed",
+      "min": 300,
+      "max": 2000,
+      "step": 100,
+      "unit": "ms",
+      "label": "Velocidad de transición",
+      "default": 800
+    },
+    {
+      "type": "header",
+      "content": "Altura del Slider"
+    },
+    {
+      "type": "range",
+      "id": "slider_height_desktop",
+      "min": 300,
+      "max": 1000,
+      "step": 50,
+      "unit": "px",
+      "label": "Altura en escritorio",
+      "default": 700
+    },
+    {
+      "type": "range",
+      "id": "slider_height_tablet",
+      "min": 300,
+      "max": 800,
+      "step": 50,
+      "unit": "px",
+      "label": "Altura en tablet",
+      "default": 550
+    },
+    {
+      "type": "range",
+      "id": "slider_height_mobile",
+      "min": 250,
+      "max": 700,
+      "step": 50,
+      "unit": "px",
+      "label": "Altura en móvil",
+      "default": 500
+    },
+    {
+      "type": "header",
+      "content": "Controles de Navegación"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Mostrar flechas",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dots",
+      "label": "Mostrar puntos de navegación",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "nav_color",
+      "label": "Color de puntos de navegación",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "arrow_background",
+      "label": "Fondo de flechas",
+      "default": "rgba(0, 0, 0, 0.5)"
+    },
+    {
+      "type": "color",
+      "id": "arrow_color",
+      "label": "Color de flechas",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "arrow_opacity",
+      "min": 0,
+      "max": 100,
+      "step": 10,
+      "unit": "%",
+      "label": "Opacidad de flechas",
+      "default": 70
+    }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide",
+      "settings": [
+        {
+          "type": "header",
+          "content": "🖼️ IMAGEN DE FONDO"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Imagen Principal (Desktop/Tablet)",
+          "info": "Recomendado: 2400x1000px o superior"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_mobile",
+          "label": "Imagen para Móvil (Opcional)",
+          "info": "Si se agrega, se mostrará en lugar de la imagen principal en móviles. Recomendado: 800x1200px"
+        },
+        {
+          "type": "header",
+          "content": "📍 Posición de Imagen - Desktop"
+        },
+        {
+          "type": "select",
+          "id": "image_position_x_desktop",
+          "label": "Posición Horizontal (Desktop)",
+          "options": [
+            { "value": "left", "label": "Izquierda" },
+            { "value": "center", "label": "Centro" },
+            { "value": "right", "label": "Derecha" }
+          ],
+          "default": "center",
+          "info": "Ajusta dónde se enfoca la imagen horizontalmente"
+        },
+        {
+          "type": "select",
+          "id": "image_position_y_desktop",
+          "label": "Posición Vertical (Desktop)",
+          "options": [
+            { "value": "top", "label": "Arriba" },
+            { "value": "center", "label": "Centro" },
+            { "value": "bottom", "label": "Abajo" }
+          ],
+          "default": "center",
+          "info": "Ajusta dónde se enfoca la imagen verticalmente"
+        },
+        {
+          "type": "header",
+          "content": "📍 Posición de Imagen - Tablet"
+        },
+        {
+          "type": "select",
+          "id": "image_position_x_tablet",
+          "label": "Posición Horizontal (Tablet)",
+          "options": [
+            { "value": "left", "label": "Izquierda" },
+            { "value": "center", "label": "Centro" },
+            { "value": "right", "label": "Derecha" }
+          ],
+          "default": "center"
+        },
+        {
+          "type": "select",
+          "id": "image_position_y_tablet",
+          "label": "Posición Vertical (Tablet)",
+          "options": [
+            { "value": "top", "label": "Arriba" },
+            { "value": "center", "label": "Centro" },
+            { "value": "bottom", "label": "Abajo" }
+          ],
+          "default": "center"
+        },
+        {
+          "type": "header",
+          "content": "📍 Posición de Imagen - Móvil"
+        },
+        {
+          "type": "select",
+          "id": "image_position_x_mobile",
+          "label": "Posición Horizontal (Móvil)",
+          "options": [
+            { "value": "left", "label": "Izquierda" },
+            { "value": "center", "label": "Centro" },
+            { "value": "right", "label": "Derecha" }
+          ],
+          "default": "center",
+          "info": "Solo se aplica si hay imagen móvil separada"
+        },
+        {
+          "type": "select",
+          "id": "image_position_y_mobile",
+          "label": "Posición Vertical (Móvil)",
+          "options": [
+            { "value": "top", "label": "Arriba" },
+            { "value": "center", "label": "Centro" },
+            { "value": "bottom", "label": "Abajo" }
+          ],
+          "default": "center",
+          "info": "Solo se aplica si hay imagen móvil separada"
+        },
+        {
+          "type": "header",
+          "content": "✏️ CONTENIDO - TÍTULO"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Título",
+          "default": "Título del Slide"
+        },
+        {
+          "type": "range",
+          "id": "title_size_desktop",
+          "min": 10,
+          "max": 300,
+          "step": 2,
+          "unit": "px",
+          "label": "Tamaño título (escritorio)",
+          "default": 64,
+          "info": "Sin límites - puedes usar cualquier tamaño"
+        },
+        {
+          "type": "range",
+          "id": "title_size_tablet",
+          "min": 10,
+          "max": 250,
+          "step": 2,
+          "unit": "px",
+          "label": "Tamaño título (tablet)",
+          "default": 48
+        },
+        {
+          "type": "range",
+          "id": "title_size_mobile",
+          "min": 10,
+          "max": 200,
+          "step": 2,
+          "unit": "px",
+          "label": "Tamaño título (móvil)",
+          "default": 32
+        },
+        {
+          "type": "select",
+          "id": "title_weight",
+          "label": "Grosor título",
+          "options": [
+            { "value": "300", "label": "Ligero (300)" },
+            { "value": "400", "label": "Normal (400)" },
+            { "value": "500", "label": "Medio (500)" },
+            { "value": "600", "label": "Semi-negrita (600)" },
+            { "value": "700", "label": "Negrita (700)" },
+            { "value": "800", "label": "Extra negrita (800)" },
+            { "value": "900", "label": "Negro (900)" },
+            { "value": "bold", "label": "Negrita variable" },
+            { "value": "bolder", "label": "Más negrita" }
+          ],
+          "default": "700"
+        },
+        {
+          "type": "color",
+          "id": "title_color",
+          "label": "Color título",
+          "default": "#ffffff"
+        },
+        {
+          "type": "range",
+          "id": "title_line_height",
+          "min": 1,
+          "max": 2,
+          "step": 0.1,
+          "label": "Altura de línea título",
+          "default": 1.2
+        },
+        {
+          "type": "header",
+          "content": "Márgenes Título - Escritorio"
+        },
+        {
+          "type": "range",
+          "id": "title_margin_top",
+          "min": 0,
+          "max": 100,
+          "step": 4,
+          "unit": "px",
+          "label": "Margen superior",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "title_margin_right",
+          "min": 0,
+          "max": 100,
+          "step": 4,
+          "unit": "px",
+          "label": "Margen derecho",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "title_margin_bottom",
+          "min": 0,
+          "max": 100,
+          "step": 4,
+          "unit": "px",
+          "label": "Margen inferior",
+          "default": 20
+        },
+        {
+          "type": "range",
+          "id": "title_margin_left",
+          "min": 0,
+          "max": 100,
+          "step": 4,
+          "unit": "px",
+          "label": "Margen izquierdo",
+          "default": 0
+        },
+        {
+          "type": "header",
+          "content": "Márgenes Título - Tablet"
+        },
+        {
+          "type": "range",
+          "id": "title_margin_top_tablet",
+          "min": 0,
+          "max": 80,
+          "step": 4,
+          "unit": "px",
+          "label": "Margen superior",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "title_margin_right_tablet",
+          "min": 0,
+          "max": 80,
+          "step": 4,
+          "unit": "px",
+          "label": "Margen derecho",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "title_margin_bottom_tablet",
+          "min": 0,
+          "max": 80,
+          "step": 4,
+          "unit": "px",
+          "label": "Margen inferior",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "title_margin_left_tablet",
+          "min": 0,
+          "max": 80,
+          "step": 4,
+          "unit": "px",
+          "label": "Margen izquierdo",
+          "default": 0
+        },
+        {
+          "type": "header",
+          "content": "Márgenes Título - Móvil"
+        },
+        {
+          "type": "range",
+          "id": "title_margin_top_mobile",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "label": "Margen superior",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "title_margin_right_mobile",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "label": "Margen derecho",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "title_margin_bottom_mobile",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "label": "Margen inferior",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "title_margin_left_mobile",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "label": "Margen izquierdo",
+          "default": 0
+        },
+        {
+          "type": "header",
+          "content": "Padding Título - Escritorio"
+        },
+        {
+          "type": "range",
+          "id": "title_padding_top",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "label": "Padding superior",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "title_padding_right",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "label": "Padding derecho",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "title_padding_bottom",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "label": "Padding inferior",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "title_padding_left",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "label": "Padding izquierdo",
+          "default": 0
+        },
+        {
+          "type": "header",
+          "content": "Padding Título - Tablet"
+        },
+        {
+          "type": "range",
+          "id": "title_padding_top_tablet",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "label": "Padding superior",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "title_padding_right_tablet",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "label": "Padding derecho",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "title_padding_bottom_tablet",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "label": "Padding inferior",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "title_padding_left_tablet",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "label": "Padding izquierdo",
+          "default": 0
+        },
+        {
+          "type": "header",
+          "content": "Padding Título - Móvil"
+        },
+        {
+          "type": "range",
+          "id": "title_padding_top_mobile",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "label": "Padding superior",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "title_padding_right_mobile",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "label": "Padding derecho",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "title_padding_bottom_mobile",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "label": "Padding inferior",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "title_padding_left_mobile",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "label": "Padding izquierdo",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "title_order",
+          "min": 1,
+          "max": 3,
+          "step": 1,
+          "label": "Orden del título (1=primero, 3=último)",
+          "default": 1
+        },
+        {
+          "type": "checkbox",
+          "id": "title_shadow",
+          "label": "Sombra en título",
+          "default": true
+        },
+        {
+          "type": "range",
+          "id": "title_shadow_x",
+          "min": -20,
+          "max": 20,
+          "step": 1,
+          "unit": "px",
+          "label": "Sombra X",
+          "default": 2
+        },
+        {
+          "type": "range",
+          "id": "title_shadow_y",
+          "min": -20,
+          "max": 20,
+          "step": 1,
+          "unit": "px",
+          "label": "Sombra Y",
+          "default": 2
+        },
+        {
+          "type": "range",
+          "id": "title_shadow_blur",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "unit": "px",
+          "label": "Desenfoque sombra",
+          "default": 8
+        },
+        {
+          "type": "color",
+          "id": "title_shadow_color",
+          "label": "Color sombra título",
+          "default": "rgba(0, 0, 0, 0.5)"
+        },
+        {
+          "type": "header",
+          "content": "📝 CONTENIDO - DESCRIPCIÓN"
+        },
+        {
+          "type": "richtext",
+          "id": "description",
+          "label": "Descripción",
+          "default": "<p>Descripción del slide</p>"
+        },
+        {
+          "type": "range",
+          "id": "description_size_desktop",
+          "min": 8,
+          "max": 150,
+          "step": 1,
+          "unit": "px",
+          "label": "Tamaño descripción (escritorio)",
+          "default": 20,
+          "info": "Sin límites - puedes usar cualquier tamaño"
+        },
+        {
+          "type": "range",
+          "id": "description_size_tablet",
+          "min": 8,
+          "max": 120,
+          "step": 1,
+          "unit": "px",
+          "label": "Tamaño descripción (tablet)",
+          "default": 18
+        },
+        {
+          "type": "range",
+          "id": "description_size_mobile",
+          "min": 8,
+          "max": 100,
+          "step": 1,
+          "unit": "px",
+          "label": "Tamaño descripción (móvil)",
+          "default": 16
+        },
+        {
+          "type": "select",
+          "id": "description_weight",
+          "label": "Grosor descripción",
+          "options": [
+            { "value": "300", "label": "Ligero (300)" },
+            { "value": "400", "label": "Normal (400)" },
+            { "value": "500", "label": "Medio (500)" },
+            { "value": "600", "label": "Semi-negrita (600)" },
+            { "value": "700", "label": "Negrita (700)" },
+            { "value": "800", "label": "Extra negrita (800)" },
+            { "value": "900", "label": "Negro (900)" }
+          ],
+          "default": "400"
+        },
+        {
+          "type": "color",
+          "id": "description_color",
+          "label": "Color descripción",
+          "default": "#ffffff"
+        },
+        {
+          "type": "range",
+          "id": "description_line_height",
+          "min": 1,
+          "max": 2.5,
+          "step": 0.1,
+          "label": "Altura de línea descripción",
+          "default": 1.6
+        },
+        {
+          "type": "header",
+          "content": "Márgenes Descripción - Escritorio"
+        },
+        {
+          "type": "range",
+          "id": "description_margin_top",
+          "min": 0,
+          "max": 100,
+          "step": 4,
+          "unit": "px",
+          "label": "Margen superior",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "description_margin_right",
+          "min": 0,
+          "max": 100,
+          "step": 4,
+          "unit": "px",
+          "label": "Margen derecho",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "description_margin_bottom",
+          "min": 0,
+          "max": 100,
+          "step": 4,
+          "unit": "px",
+          "label": "Margen inferior",
+          "default": 32
+        },
+        {
+          "type": "range",
+          "id": "description_margin_left",
+          "min": 0,
+          "max": 100,
+          "step": 4,
+          "unit": "px",
+          "label": "Margen izquierdo",
+          "default": 0
+        },
+        {
+          "type": "header",
+          "content": "Márgenes Descripción - Tablet"
+        },
+        {
+          "type": "range",
+          "id": "description_margin_top_tablet",
+          "min": 0,
+          "max": 80,
+          "step": 4,
+          "unit": "px",
+          "label": "Margen superior",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "description_margin_right_tablet",
+          "min": 0,
+          "max": 80,
+          "step": 4,
+          "unit": "px",
+          "label": "Margen derecho",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "description_margin_bottom_tablet",
+          "min": 0,
+          "max": 80,
+          "step": 4,
+          "unit": "px",
+          "label": "Margen inferior",
+          "default": 24
+        },
+        {
+          "type": "range",
+          "id": "description_margin_left_tablet",
+          "min": 0,
+          "max": 80,
+          "step": 4,
+          "unit": "px",
+          "label": "Margen izquierdo",
+          "default": 0
+        },
+        {
+          "type": "header",
+          "content": "Márgenes Descripción - Móvil"
+        },
+        {
+          "type": "range",
+          "id": "description_margin_top_mobile",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "label": "Margen superior",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "description_margin_right_mobile",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "label": "Margen derecho",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "description_margin_bottom_mobile",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "label": "Margen inferior",
+          "default": 20
+        },
+        {
+          "type": "range",
+          "id": "description_margin_left_mobile",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "label": "Margen izquierdo",
+          "default": 0
+        },
+        {
+          "type": "header",
+          "content": "Padding Descripción - Escritorio"
+        },
+        {
+          "type": "range",
+          "id": "description_padding_top",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "label": "Padding superior",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "description_padding_right",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "label": "Padding derecho",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "description_padding_bottom",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "label": "Padding inferior",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "description_padding_left",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "label": "Padding izquierdo",
+          "default": 0
+        },
+        {
+          "type": "header",
+          "content": "Padding Descripción - Tablet"
+        },
+        {
+          "type": "range",
+          "id": "description_padding_top_tablet",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "label": "Padding superior",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "description_padding_right_tablet",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "label": "Padding derecho",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "description_padding_bottom_tablet",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "label": "Padding inferior",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "description_padding_left_tablet",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "label": "Padding izquierdo",
+          "default": 0
+        },
+        {
+          "type": "header",
+          "content": "Padding Descripción - Móvil"
+        },
+        {
+          "type": "range",
+          "id": "description_padding_top_mobile",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "label": "Padding superior",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "description_padding_right_mobile",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "label": "Padding derecho",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "description_padding_bottom_mobile",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "label": "Padding inferior",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "description_padding_left_mobile",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "label": "Padding izquierdo",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "description_order",
+          "min": 1,
+          "max": 3,
+          "step": 1,
+          "label": "Orden de la descripción (1=primero, 3=último)",
+          "default": 2
+        },
+        {
+          "type": "checkbox",
+          "id": "description_shadow",
+          "label": "Sombra en descripción",
+          "default": true
+        },
+        {
+          "type": "range",
+          "id": "description_shadow_x",
+          "min": -20,
+          "max": 20,
+          "step": 1,
+          "unit": "px",
+          "label": "Sombra X",
+          "default": 1
+        },
+        {
+          "type": "range",
+          "id": "description_shadow_y",
+          "min": -20,
+          "max": 20,
+          "step": 1,
+          "unit": "px",
+          "label": "Sombra Y",
+          "default": 1
+        },
+        {
+          "type": "range",
+          "id": "description_shadow_blur",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "unit": "px",
+          "label": "Desenfoque sombra",
+          "default": 6
+        },
+        {
+          "type": "color",
+          "id": "description_shadow_color",
+          "label": "Color sombra descripción",
+          "default": "rgba(0, 0, 0, 0.5)"
+        },
+        {
+          "type": "header",
+          "content": "🔘 CONTENIDO - BOTÓN"
+        },
+        {
+          "type": "text",
+          "id": "button_text",
+          "label": "Texto del botón",
+          "default": "Comprar ahora"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Enlace del botón"
+        },
+        {
+          "type": "range",
+          "id": "button_size_desktop",
+          "min": 8,
+          "max": 100,
+          "step": 1,
+          "unit": "px",
+          "label": "Tamaño texto botón (escritorio)",
+          "default": 18,
+          "info": "Sin límites - puedes usar cualquier tamaño"
+        },
+        {
+          "type": "range",
+          "id": "button_size_tablet",
+          "min": 8,
+          "max": 80,
+          "step": 1,
+          "unit": "px",
+          "label": "Tamaño texto botón (tablet)",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "button_size_mobile",
+          "min": 8,
+          "max": 60,
+          "step": 1,
+          "unit": "px",
+          "label": "Tamaño texto botón (móvil)",
+          "default": 16
+        },
+        {
+          "type": "select",
+          "id": "button_weight",
+          "label": "Grosor texto botón",
+          "options": [
+            { "value": "400", "label": "Normal (400)" },
+            { "value": "500", "label": "Medio (500)" },
+            { "value": "600", "label": "Semi-negrita (600)" },
+            { "value": "700", "label": "Negrita (700)" },
+            { "value": "800", "label": "Extra negrita (800)" },
+            { "value": "900", "label": "Negro (900)" }
+          ],
+          "default": "600"
+        },
+        {
+          "type": "color",
+          "id": "button_text_color",
+          "label": "Color texto botón",
+          "default": "#ffffff"
+        },
+        {
+          "type": "color",
+          "id": "button_text_color_hover",
+          "label": "Color texto botón (hover)",
+          "default": "#ffffff"
+        },
+        {
+          "type": "color",
+          "id": "button_background",
+          "label": "Fondo botón",
+          "default": "#000000"
+        },
+        {
+          "type": "color",
+          "id": "button_background_hover",
+          "label": "Fondo botón (hover)",
+          "default": "#333333"
+        },
+        {
+          "type": "header",
+          "content": "🎯 Alineación del Botón"
+        },
+        {
+          "type": "select",
+          "id": "button_align_desktop",
+          "label": "Alineación del botón (Desktop)",
+          "options": [
+            { "value": "flex-start", "label": "Izquierda" },
+            { "value": "center", "label": "Centro" },
+            { "value": "flex-end", "label": "Derecha" }
+          ],
+          "default": "flex-start",
+          "info": "Controla dónde se posiciona el botón horizontalmente"
+        },
+        {
+          "type": "select",
+          "id": "button_align_mobile",
+          "label": "Alineación del botón (Móvil)",
+          "options": [
+            { "value": "flex-start", "label": "Izquierda" },
+            { "value": "center", "label": "Centro" },
+            { "value": "flex-end", "label": "Derecha" }
+          ],
+          "default": "flex-start",
+          "info": "Controla dónde se posiciona el botón horizontalmente en móvil"
+        },
+        {
+          "type": "header",
+          "content": "Padding Botón - Escritorio"
+        },
+        {
+          "type": "range",
+          "id": "button_padding_top",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "unit": "px",
+          "label": "Padding superior",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "button_padding_right",
+          "min": 0,
+          "max": 80,
+          "step": 2,
+          "unit": "px",
+          "label": "Padding derecho",
+          "default": 40
+        },
+        {
+          "type": "range",
+          "id": "button_padding_bottom",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "unit": "px",
+          "label": "Padding inferior",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "button_padding_left",
+          "min": 0,
+          "max": 80,
+          "step": 2,
+          "unit": "px",
+          "label": "Padding izquierdo",
+          "default": 40
+        },
+        {
+          "type": "header",
+          "content": "Padding Botón - Tablet"
+        },
+        {
+          "type": "range",
+          "id": "button_padding_top_tablet",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "unit": "px",
+          "label": "Padding superior",
+          "default": 14
+        },
+        {
+          "type": "range",
+          "id": "button_padding_right_tablet",
+          "min": 0,
+          "max": 80,
+          "step": 2,
+          "unit": "px",
+          "label": "Padding derecho",
+          "default": 36
+        },
+        {
+          "type": "range",
+          "id": "button_padding_bottom_tablet",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "unit": "px",
+          "label": "Padding inferior",
+          "default": 14
+        },
+        {
+          "type": "range",
+          "id": "button_padding_left_tablet",
+          "min": 0,
+          "max": 80,
+          "step": 2,
+          "unit": "px",
+          "label": "Padding izquierdo",
+          "default": 36
+        },
+        {
+          "type": "header",
+          "content": "Padding Botón - Móvil"
+        },
+        {
+          "type": "range",
+          "id": "button_padding_top_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "unit": "px",
+          "label": "Padding superior",
+          "default": 14
+        },
+        {
+          "type": "range",
+          "id": "button_padding_right_mobile",
+          "min": 0,
+          "max": 80,
+          "step": 2,
+          "unit": "px",
+          "label": "Padding derecho",
+          "default": 32
+        },
+        {
+          "type": "range",
+          "id": "button_padding_bottom_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "unit": "px",
+          "label": "Padding inferior",
+          "default": 14
+        },
+        {
+          "type": "range",
+          "id": "button_padding_left_mobile",
+          "min": 0,
+          "max": 80,
+          "step": 2,
+          "unit": "px",
+          "label": "Padding izquierdo",
+          "default": 32
+        },
+        {
+          "type": "range",
+          "id": "button_border_width",
+          "min": 0,
+          "max": 8,
+          "step": 1,
+          "unit": "px",
+          "label": "Grosor borde botón",
+          "default": 0
+        },
+        {
+          "type": "color",
+          "id": "button_border_color",
+          "label": "Color borde botón",
+          "default": "#000000"
+        },
+        {
+          "type": "color",
+          "id": "button_border_color_hover",
+          "label": "Color borde botón (hover)",
+          "default": "#333333"
+        },
+        {
+          "type": "range",
+          "id": "button_border_radius",
+          "min": 0,
+          "max": 50,
+          "step": 1,
+          "unit": "px",
+          "label": "Radio del borde botón",
+          "default": 4
+        },
+        {
+          "type": "header",
+          "content": "Márgenes Botón - Escritorio"
+        },
+        {
+          "type": "range",
+          "id": "button_margin_top",
+          "min": 0,
+          "max": 100,
+          "step": 4,
+          "unit": "px",
+          "label": "Margen superior",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "button_margin_right",
+          "min": 0,
+          "max": 100,
+          "step": 4,
+          "unit": "px",
+          "label": "Margen derecho",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "button_margin_bottom",
+          "min": 0,
+          "max": 100,
+          "step": 4,
+          "unit": "px",
+          "label": "Margen inferior",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "button_margin_left",
+          "min": 0,
+          "max": 100,
+          "step": 4,
+          "unit": "px",
+          "label": "Margen izquierdo",
+          "default": 0
+        },
+        {
+          "type": "header",
+          "content": "Márgenes Botón - Tablet"
+        },
+        {
+          "type": "range",
+          "id": "button_margin_top_tablet",
+          "min": 0,
+          "max": 80,
+          "step": 4,
+          "unit": "px",
+          "label": "Margen superior",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "button_margin_right_tablet",
+          "min": 0,
+          "max": 80,
+          "step": 4,
+          "unit": "px",
+          "label": "Margen derecho",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "button_margin_bottom_tablet",
+          "min": 0,
+          "max": 80,
+          "step": 4,
+          "unit": "px",
+          "label": "Margen inferior",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "button_margin_left_tablet",
+          "min": 0,
+          "max": 80,
+          "step": 4,
+          "unit": "px",
+          "label": "Margen izquierdo",
+          "default": 0
+        },
+        {
+          "type": "header",
+          "content": "Márgenes Botón - Móvil"
+        },
+        {
+          "type": "range",
+          "id": "button_margin_top_mobile",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "label": "Margen superior",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "button_margin_right_mobile",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "label": "Margen derecho",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "button_margin_bottom_mobile",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "label": "Margen inferior",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "button_margin_left_mobile",
+          "min": 0,
+          "max": 60,
+          "step": 4,
+          "unit": "px",
+          "label": "Margen izquierdo",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "button_order",
+          "min": 1,
+          "max": 3,
+          "step": 1,
+          "label": "Orden del botón (1=primero, 3=último)",
+          "default": 3
+        },
+        {
+          "type": "checkbox",
+          "id": "button_shadow",
+          "label": "Sombra en botón",
+          "default": false
+        },
+        {
+          "type": "range",
+          "id": "button_shadow_x",
+          "min": -20,
+          "max": 20,
+          "step": 1,
+          "unit": "px",
+          "label": "Sombra X",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "button_shadow_y",
+          "min": -20,
+          "max": 20,
+          "step": 1,
+          "unit": "px",
+          "label": "Sombra Y",
+          "default": 4
+        },
+        {
+          "type": "range",
+          "id": "button_shadow_blur",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "unit": "px",
+          "label": "Desenfoque sombra",
+          "default": 10
+        },
+        {
+          "type": "color",
+          "id": "button_shadow_color",
+          "label": "Color sombra botón",
+          "default": "rgba(0, 0, 0, 0.2)"
+        },
+        {
+          "type": "header",
+          "content": "📐 POSICIONAMIENTO - ESCRITORIO"
+        },
+        {
+          "type": "select",
+          "id": "content_horizontal_desktop",
+          "label": "Alineación horizontal (escritorio)",
+          "options": [
+            { "value": "flex-start", "label": "Izquierda" },
+            { "value": "center", "label": "Centro" },
+            { "value": "flex-end", "label": "Derecha" }
+          ],
+          "default": "center"
+        },
+        {
+          "type": "select",
+          "id": "content_vertical_desktop",
+          "label": "Alineación vertical (escritorio)",
+          "options": [
+            { "value": "flex-start", "label": "Arriba" },
+            { "value": "center", "label": "Centro" },
+            { "value": "flex-end", "label": "Abajo" }
+          ],
+          "default": "center"
+        },
+        {
+          "type": "select",
+          "id": "text_align_desktop",
+          "label": "Alineación de texto (escritorio)",
+          "options": [
+            { "value": "left", "label": "Izquierda" },
+            { "value": "center", "label": "Centro" },
+            { "value": "right", "label": "Derecha" }
+          ],
+          "default": "center"
+        },
+        {
+          "type": "range",
+          "id": "content_max_width",
+          "min": 400,
+          "max": 1200,
+          "step": 50,
+          "unit": "px",
+          "label": "Ancho máximo del contenido",
+          "default": 800
+        },
+        {
+          "type": "header",
+          "content": "📐 POSICIONAMIENTO - MÓVIL"
+        },
+        {
+          "type": "select",
+          "id": "content_horizontal_mobile",
+          "label": "Alineación horizontal (móvil)",
+          "options": [
+            { "value": "flex-start", "label": "Izquierda" },
+            { "value": "center", "label": "Centro" },
+            { "value": "flex-end", "label": "Derecha" }
+          ],
+          "default": "center"
+        },
+        {
+          "type": "select",
+          "id": "content_vertical_mobile",
+          "label": "Alineación vertical (móvil)",
+          "options": [
+            { "value": "flex-start", "label": "Arriba" },
+            { "value": "center", "label": "Centro" },
+            { "value": "flex-end", "label": "Abajo" }
+          ],
+          "default": "center"
+        },
+        {
+          "type": "select",
+          "id": "text_align_mobile",
+          "label": "Alineación de texto (móvil)",
+          "options": [
+            { "value": "left", "label": "Izquierda" },
+            { "value": "center", "label": "Centro" },
+            { "value": "right", "label": "Derecha" }
+          ],
+          "default": "center"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero Slider v4.1",
+      "blocks": [
+        {
+          "type": "slide"
+        },
+        {
+          "type": "slide"
+        },
+        {
+          "type": "slide"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
