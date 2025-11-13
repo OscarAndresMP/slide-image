@@ -1,0 +1,181 @@
+{{ 'slide-image.css' | asset_url | stylesheet_tag }}
+
+<div class="slide-image-section">
+  {%- for block in section.blocks -%}
+    <div class="slide-item" {{ block.shopify_attributes }}>
+      <div class="slide-image-container">
+        {%- if block.settings.image_desktop != blank -%}
+          <img
+            class="slide-image slide-image-desktop"
+            src="{{ block.settings.image_desktop | img_url: 'master' }}"
+            alt="{{ block.settings.title }}"
+            loading="lazy">
+        {%- endif -%}
+
+        {%- if block.settings.image_mobile != blank -%}
+          <img
+            class="slide-image slide-image-mobile"
+            src="{{ block.settings.image_mobile | img_url: 'master' }}"
+            alt="{{ block.settings.title }}"
+            loading="lazy">
+        {%- elsif block.settings.image_desktop != blank -%}
+          <img
+            class="slide-image slide-image-mobile"
+            src="{{ block.settings.image_desktop | img_url: 'master' }}"
+            alt="{{ block.settings.title }}"
+            loading="lazy">
+        {%- endif -%}
+      </div>
+
+      <div class="slide-content">
+        {%- if block.settings.title != blank -%}
+          <h2
+            class="slide-title"
+            style="font-size: {{ block.settings.title_font_size }}px;">
+            {{ block.settings.title }}
+          </h2>
+        {%- endif -%}
+
+        {%- if block.settings.description != blank -%}
+          <div
+            class="slide-description"
+            style="font-size: {{ block.settings.description_font_size }}px;">
+            {{ block.settings.description }}
+          </div>
+        {%- endif -%}
+
+        {%- if block.settings.button_text != blank and block.settings.button_link != blank -%}
+          <div class="slide-button-wrapper" style="text-align: {{ block.settings.button_alignment }};">
+            <a
+              href="{{ block.settings.button_link }}"
+              class="slide-button"
+              style="font-size: {{ block.settings.button_font_size }}px;">
+              {{ block.settings.button_text }}
+            </a>
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  {%- endfor -%}
+</div>
+
+{% schema %}
+{
+  "name": "Slide Image",
+  "max_blocks": 10,
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide",
+      "settings": [
+        {
+          "type": "header",
+          "content": "Imágenes"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_desktop",
+          "label": "Imagen para Desktop"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_mobile",
+          "label": "Imagen para Móvil (Opcional)",
+          "info": "Si no seleccionas imagen móvil, se usará la de desktop"
+        },
+        {
+          "type": "header",
+          "content": "Contenido"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Título",
+          "default": "Título del Slide"
+        },
+        {
+          "type": "range",
+          "id": "title_font_size",
+          "min": 10,
+          "max": 200,
+          "step": 1,
+          "unit": "px",
+          "label": "Tamaño de fuente del título",
+          "default": 48
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Descripción",
+          "default": "Descripción del slide"
+        },
+        {
+          "type": "range",
+          "id": "description_font_size",
+          "min": 10,
+          "max": 200,
+          "step": 1,
+          "unit": "px",
+          "label": "Tamaño de fuente de la descripción",
+          "default": 16
+        },
+        {
+          "type": "header",
+          "content": "Botón"
+        },
+        {
+          "type": "text",
+          "id": "button_text",
+          "label": "Texto del botón",
+          "default": "Ver más"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Enlace del botón"
+        },
+        {
+          "type": "range",
+          "id": "button_font_size",
+          "min": 10,
+          "max": 200,
+          "step": 1,
+          "unit": "px",
+          "label": "Tamaño de fuente del botón",
+          "default": 16
+        },
+        {
+          "type": "select",
+          "id": "button_alignment",
+          "label": "Alineación del botón",
+          "options": [
+            {
+              "value": "left",
+              "label": "Izquierda"
+            },
+            {
+              "value": "center",
+              "label": "Centro"
+            },
+            {
+              "value": "right",
+              "label": "Derecha"
+            }
+          ],
+          "default": "left"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Slide Image",
+      "blocks": [
+        {
+          "type": "slide"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
